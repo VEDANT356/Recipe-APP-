@@ -10,7 +10,17 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
-  const [favorites, setFavorites] = useState([]);
+  
+  const [favorites, setFavorites] = useState(() => {
+    try {
+      const savedFavorites = localStorage.getItem("recipeFavorites");
+      return savedFavorites ? JSON.parse(savedFavorites) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [showFavorites, setShowFavorites] = useState(false);
 
   const categories = [
     "All",
@@ -22,6 +32,12 @@ function App() {
     "Dessert",
   ];
 
+  // Save favorites in LocalStorage
+  useEffect(() => {
+    localStorage.setItem("recipeFavorites", JSON.stringify(favorites));
+  }, [favorites]);
+
+  // Fetch random recipes
   const fetchRandomRecipes = async () => {
     try {
       setLoading(true);
@@ -49,14 +65,17 @@ function App() {
     }
   };
 
+  // Search recipes
   const searchRecipes = async () => {
     if (!search.trim()) {
+      setShowFavorites(false);
       fetchRandomRecipes();
       return;
     }
 
     try {
       setLoading(true);
+      setShowFavorites(false);
       setActiveCategory("All");
 
       const response = await fetch(
@@ -64,7 +83,6 @@ function App() {
       );
 
       const data = await response.json();
-
       setRecipes(data.meals || []);
     } catch (error) {
       console.error("Error searching recipes:", error);
@@ -74,16 +92,17 @@ function App() {
     }
   };
 
+  // Get recipe details
   const getRecipeDetails = async (id) => {
     try {
       setModalLoading(true);
+      setSelectedRecipe(null);
 
       const response = await fetch(
         `https://www.themealdb.com/api/json/v1/1/lookup.php?i=${id}`
       );
 
       const data = await response.json();
-
       setSelectedRecipe(data.meals ? data.meals[0] : null);
     } catch (error) {
       console.error("Error fetching recipe details:", error);
@@ -93,6 +112,7 @@ function App() {
     }
   };
 
+  // Add or remove favorites
   const toggleFavorite = (recipe) => {
     setFavorites((prev) => {
       const alreadyFavorite = prev.some(
@@ -113,6 +133,7 @@ function App() {
     fetchRandomRecipes();
   }, []);
 
+  // Category filtering
   const filteredRecipes =
     activeCategory === "All"
       ? recipes
@@ -121,6 +142,11 @@ function App() {
             ?.toLowerCase()
             .includes(activeCategory.toLowerCase())
         );
+
+  // Show favorites or all recipes
+  const displayedRecipes = showFavorites
+    ? favorites
+    : filteredRecipes;
 
   return (
     <div className="app">
@@ -145,14 +171,17 @@ function App() {
           <button onClick={searchRecipes}>Search</button>
         </div>
 
-        <div className="favorites">
-          <span>♡</span>
-          Favorites
+        <button
+          className="favorites"
+          onClick={() => setShowFavorites(!showFavorites)}
+        >
+          <span>{showFavorites ? "♥" : "♡"}</span>
+          {showFavorites ? "All Recipes" : "Favorites"}
 
           {favorites.length > 0 && (
             <strong>{favorites.length}</strong>
           )}
-        </div>
+        </button>
       </nav>
 
       <main>
@@ -168,40 +197,58 @@ function App() {
           </p>
         </section>
 
-        <div className="categories">
-          {categories.map((category) => (
-            <button
-              key={category}
-              className={
-                activeCategory === category ? "active" : ""
-              }
-              onClick={() => setActiveCategory(category)}
-            >
-              {category}
-            </button>
-          ))}
-        </div>
+        {!showFavorites && (
+          <div className="categories">
+            {categories.map((category) => (
+              <button
+                key={category}
+                className={
+                  activeCategory === category ? "active" : ""
+                }
+                onClick={() => setActiveCategory(category)}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+        )}
 
-        {loading ? (
+        {showFavorites && (
+          <h2 className="section-title">My Favorite Recipes ❤️</h2>
+        )}
+
+        {loading && !showFavorites ? (
           <div className="loading">
             <div className="spinner"></div>
             <p>Loading delicious recipes...</p>
           </div>
-        ) : filteredRecipes.length === 0 ? (
+        ) : displayedRecipes.length === 0 ? (
           <div className="empty-state">
-            <h2>No recipes found</h2>
+            <h2>
+              {showFavorites
+                ? "No favorites yet ❤️"
+                : "No recipes found"}
+            </h2>
 
             <p>
-              Try searching for a different recipe or category.
+              {showFavorites
+                ? "Click the heart on any recipe to save it here."
+                : "Try searching for a different recipe or category."}
             </p>
 
-            <button onClick={fetchRandomRecipes}>
-              Try Again
-            </button>
+            {showFavorites ? (
+              <button onClick={() => setShowFavorites(false)}>
+                Explore Recipes
+              </button>
+            ) : (
+              <button onClick={fetchRandomRecipes}>
+                Try Again
+              </button>
+            )}
           </div>
         ) : (
           <div className="recipe-grid">
-            {filteredRecipes.map((recipe) => {
+            {displayedRecipes.map((recipe) => {
               const isFavorite = favorites.some(
                 (item) => item.idMeal === recipe.idMeal
               );
@@ -220,10 +267,13 @@ function App() {
         )}
       </main>
 
-      {selectedRecipe && (
+      {(selectedRecipe || modalLoading) && (
         <div
           className="modal-overlay"
-          onClick={() => setSelectedRecipe(null)}
+          onClick={() => {
+            setSelectedRecipe(null);
+            setModalLoading(false);
+          }}
         >
           <div
             className="recipe-modal"
@@ -231,7 +281,10 @@ function App() {
           >
             <button
               className="close-modal"
-              onClick={() => setSelectedRecipe(null)}
+              onClick={() => {
+                setSelectedRecipe(null);
+                setModalLoading(false);
+              }}
               aria-label="Close recipe"
             >
               ×
@@ -241,7 +294,7 @@ function App() {
               <div className="modal-loading">
                 Loading recipe...
               </div>
-            ) : (
+            ) : selectedRecipe && (
               <>
                 <img
                   className="modal-image"
@@ -264,24 +317,15 @@ function App() {
                       {Array.from({ length: 20 }).map(
                         (_, index) => {
                           const ingredient =
-                            selectedRecipe[
-                              `strIngredient${index + 1}`
-                            ];
+                            selectedRecipe[`strIngredient${index + 1}`];
 
                           const measure =
-                            selectedRecipe[
-                              `strMeasure${index + 1}`
-                            ];
+                            selectedRecipe[`strMeasure${index + 1}`];
 
-                          if (!ingredient?.trim()) {
-                            return null;
-                          }
+                          if (!ingredient?.trim()) return null;
 
                           return (
-                            <div
-                              className="ingredient"
-                              key={index}
-                            >
+                            <div className="ingredient" key={index}>
                               <span>{ingredient}</span>
                               <span>{measure || ""}</span>
                             </div>
@@ -293,7 +337,6 @@ function App() {
 
                   <section>
                     <h3>Instructions</h3>
-
                     <p className="instructions">
                       {selectedRecipe.strInstructions}
                     </p>
