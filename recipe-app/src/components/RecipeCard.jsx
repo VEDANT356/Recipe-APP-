@@ -1,4 +1,3 @@
-
 function RecipeCard({ recipe, isFavorite, onToggleFavorite, onGetRecipe }) {
     return (
         <article className="recipe-card">

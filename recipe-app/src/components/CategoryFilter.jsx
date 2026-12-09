@@ -1,3 +1,4 @@
+import "./CategoryFilter.css";
 
 const categories = [
     "All",
@@ -15,8 +16,7 @@ function CategoryFilter({ activeCategory, onCategoryChange }) {
             {categories.map((category) => (
                 <button
                     key={category}
-                    className={`category-button ${activeCategory === category ? "active" : ""
-                        }`}
+                    className={`category-button ${activeCategory === category ? "active" : ""}`}
                     onClick={() => onCategoryChange(category)}
                 >
                     {category}

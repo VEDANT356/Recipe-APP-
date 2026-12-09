@@ -1,0 +1,29 @@
+.hero {
+    text-align: center;
+    padding: 70px 20px 45px;
+}
+
+.eyebrow {
+    color: #e67e22;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+}
+
+.hero h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 800;
+    color: #222;
+    margin-bottom: 15px;
+}
+
+.hero h1 span {
+    color: #e67e22;
+}
+
+.subtitle {
+    color: #777;
+    font-size: 16px;
+    line-height: 1.6;
+}

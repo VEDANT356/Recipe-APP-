@@ -1,0 +1,23 @@
+.category-filter {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 15px 0 28px;
+}
+
+.category-button {
+    background: #ffffff;
+    border: none;
+    padding: 11px 21px;
+    border-radius: 30px;
+    color: #4e423d;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+    transition: 0.3s;
+    cursor: pointer;
+}
+
+.category-button:hover,
+.category-button.active {
+    background: #e94727;
+    color: #ffffff;
+}

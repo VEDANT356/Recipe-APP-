@@ -1,16 +1,31 @@
 import { useEffect, useState } from "react";
 import "./App.css";
-import RecipeCard from "./components/RecipeCard";
-import RecipeSkeleton from "./components/RecipeSkeleton";
+
+import Navbar from "./components/Navbar";
+import Hero from "./components/Hero";
+import CategoryFilter from "./components/CategoryFilter";
+import RecipeList from "./components/RecipeList";
+import RecipeDetailsModal from "./components/RecipeDetailsModal";
+
+const API_URL = "https://www.themealdb.com/api/json/v1/1";
+
+const CATEGORIES = [
+  "All",
+  "Chicken",
+  "Beef",
+  "Seafood",
+  "Vegetarian",
+  "Pasta",
+  "Dessert",
+];
 
 function App() {
-  const [selectedRecipe, setSelectedRecipe] = useState(null);
-  const [modalLoading, setModalLoading] = useState(false);
   const [recipes, setRecipes] = useState([]);
   const [loading, setLoading] = useState(true);
+
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
-  
+
   const [favorites, setFavorites] = useState(() => {
     try {
       const savedFavorites = localStorage.getItem("recipeFavorites");
@@ -22,39 +37,43 @@ function App() {
 
   const [showFavorites, setShowFavorites] = useState(false);
 
-  const categories = [
-    "All",
-    "Chicken",
-    "Beef",
-    "Seafood",
-    "Vegetarian",
-    "Pasta",
-    "Dessert",
-  ];
+  const [selectedRecipe, setSelectedRecipe] = useState(null);
+  const [modalLoading, setModalLoading] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem("recipeFavorites", JSON.stringify(favorites));
+    localStorage.setItem(
+      "recipeFavorites",
+      JSON.stringify(favorites)
+    );
   }, [favorites]);
 
   const fetchRandomRecipes = async () => {
     try {
       setLoading(true);
 
-      const recipeList = [];
+      const requests = Array.from({ length: 6 }, () =>
+        fetch(`${API_URL}/random.php`).then((response) => {
+          if (!response.ok) {
+            throw new Error("Failed to fetch recipes");
+          }
+          return response.json();
+        })
+      );
 
-      for (let i = 0; i < 6; i++) {
-        const response = await fetch(
-          "https://www.themealdb.com/api/json/v1/1/random.php"
-        );
+      const results = await Promise.all(requests);
 
-        const data = await response.json();
+      const uniqueRecipes = [
+        ...new Map(
+          results
+            .filter((result) => result.meals?.length)
+            .map((result) => [
+              result.meals[0].idMeal,
+              result.meals[0],
+            ])
+        ).values(),
+      ];
 
-        if (data.meals) {
-          recipeList.push(data.meals[0]);
-        }
-      }
-
-      setRecipes(recipeList);
+      setRecipes(uniqueRecipes);
     } catch (error) {
       console.error("Error fetching recipes:", error);
       setRecipes([]);
@@ -63,10 +82,10 @@ function App() {
     }
   };
 
-
   const searchRecipes = async () => {
     if (!search.trim()) {
       setShowFavorites(false);
+      setActiveCategory("All");
       fetchRandomRecipes();
       return;
     }
@@ -77,8 +96,12 @@ function App() {
       setActiveCategory("All");
 
       const response = await fetch(
-        `https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(search)}`
+        `${API_URL}/search.php?s=${encodeURIComponent(search.trim())}`
       );
+
+      if (!response.ok) {
+        throw new Error("Search failed");
+      }
 
       const data = await response.json();
       setRecipes(data.meals || []);
@@ -96,11 +119,15 @@ function App() {
       setSelectedRecipe(null);
 
       const response = await fetch(
-        `https://www.themealdb.com/api/json/v1/1/lookup.php?i=${id}`
+        `${API_URL}/lookup.php?i=${id}`
       );
 
+      if (!response.ok) {
+        throw new Error("Failed to fetch recipe details");
+      }
+
       const data = await response.json();
-      setSelectedRecipe(data.meals ? data.meals[0] : null);
+      setSelectedRecipe(data.meals?.[0] || null);
     } catch (error) {
       console.error("Error fetching recipe details:", error);
       setSelectedRecipe(null);
@@ -109,19 +136,20 @@ function App() {
     }
   };
 
+  const closeRecipeModal = () => {
+    setSelectedRecipe(null);
+    setModalLoading(false);
+  };
+
   const toggleFavorite = (recipe) => {
     setFavorites((prev) => {
       const alreadyFavorite = prev.some(
         (item) => item.idMeal === recipe.idMeal
       );
 
-      if (alreadyFavorite) {
-        return prev.filter(
-          (item) => item.idMeal !== recipe.idMeal
-        );
-      }
-
-      return [...prev, recipe];
+      return alreadyFavorite
+        ? prev.filter((item) => item.idMeal !== recipe.idMeal)
+        : [...prev, recipe];
     });
   };
 
@@ -132,10 +160,10 @@ function App() {
   const filteredRecipes =
     activeCategory === "All"
       ? recipes
-      : recipes.filter((recipe) =>
-          recipe.strCategory
-            ?.toLowerCase()
-            .includes(activeCategory.toLowerCase())
+      : recipes.filter(
+          (recipe) =>
+            recipe.strCategory?.toLowerCase() ===
+            activeCategory.toLowerCase()
         );
 
   const displayedRecipes = showFavorites
@@ -144,214 +172,43 @@ function App() {
 
   return (
     <div className="app">
-      <nav className="navbar">
-        <div className="logo">
-          <span>♨</span> Recipe <b>App</b>
-        </div>
-
-        <div className="search-box">
-          <input
-            type="text"
-            placeholder="Search for a recipe..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                searchRecipes();
-              }
-            }}
-          />
-
-          <button onClick={searchRecipes}>Search</button>
-        </div>
-
-        <button
-          className="favorites"
-          onClick={() => setShowFavorites(!showFavorites)}
-        >
-          <span>{showFavorites ? "♥" : "♡"}</span>
-          {showFavorites ? "All Recipes" : "Favorites"}
-
-          {favorites.length > 0 && (
-            <strong>{favorites.length}</strong>
-          )}
-        </button>
-      </nav>
+      <Navbar
+        search={search}
+        setSearch={setSearch}
+        onSearch={searchRecipes}
+        showFavorites={showFavorites}
+        setShowFavorites={setShowFavorites}
+        favoritesCount={favorites.length}
+      />
 
       <main>
-        <section className="hero">
-          <p className="eyebrow">GOOD FOOD • GOOD MOOD</p>
-
-          <h1>
-            Discover <span>Delicious</span> Recipes
-          </h1>
-
-          <p className="subtitle">
-            Find your favorite recipes and explore something new.
-          </p>
-        </section>
+        <Hero />
 
         {!showFavorites && (
-          <div className="categories">
-            {categories.map((category) => (
-              <button
-                key={category}
-                className={
-                  activeCategory === category ? "active" : ""
-                }
-                onClick={() => setActiveCategory(category)}
-              >
-                {category}
-              </button>
-            ))}
-          </div>
+          <CategoryFilter
+            categories={CATEGORIES}
+            activeCategory={activeCategory}
+            setActiveCategory={setActiveCategory}
+          />
         )}
 
-        {showFavorites && (
-          <h2 className="section-title">My Favorite Recipes ❤️</h2>
-        )}
-
-        {loading && !showFavorites ? (
-          <div className="loading">
-            <div className="spinner"></div>
-            <p>Loading delicious recipes...</p>
-          </div>
-        ) : displayedRecipes.length === 0 ? (
-          <div className="empty-state">
-            <h2>
-              {showFavorites
-                ? "No favorites yet ❤️"
-                : "No recipes found"}
-            </h2>
-
-            <p>
-              {showFavorites
-                ? "Click the heart on any recipe to save it here."
-                : "Try searching for a different recipe or category."}
-            </p>
-
-            {showFavorites ? (
-              <button onClick={() => setShowFavorites(false)}>
-                Explore Recipes
-              </button>
-            ) : (
-              <button onClick={fetchRandomRecipes}>
-                Try Again
-              </button>
-            )}
-          </div>
-        ) : (
-          <div className="recipe-grid">
-            {displayedRecipes.map((recipe) => {
-              const isFavorite = favorites.some(
-                (item) => item.idMeal === recipe.idMeal
-              );
-
-              return (
-                <RecipeCard
-                  key={recipe.idMeal}
-                  recipe={recipe}
-                  isFavorite={isFavorite}
-                  onToggleFavorite={toggleFavorite}
-                  onGetRecipe={getRecipeDetails}
-                />
-              );
-            })}
-          </div>
-        )}
+        <RecipeList
+          recipes={displayedRecipes}
+          loading={loading && !showFavorites}
+          showFavorites={showFavorites}
+          onToggleFavorite={toggleFavorite}
+          onGetRecipe={getRecipeDetails}
+          favorites={favorites}
+          onRetry={fetchRandomRecipes}
+          onExplore={() => setShowFavorites(false)}
+        />
       </main>
 
-      {(selectedRecipe || modalLoading) && (
-        <div
-          className="modal-overlay"
-          onClick={() => {
-            setSelectedRecipe(null);
-            setModalLoading(false);
-          }}
-        >
-          <div
-            className="recipe-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              className="close-modal"
-              onClick={() => {
-                setSelectedRecipe(null);
-                setModalLoading(false);
-              }}
-              aria-label="Close recipe"
-            >
-              ×
-            </button>
-
-            {modalLoading ? (
-              <div className="modal-loading">
-                Loading recipe...
-              </div>
-            ) : selectedRecipe && (
-              <>
-                <img
-                  className="modal-image"
-                  src={selectedRecipe.strMealThumb}
-                  alt={selectedRecipe.strMeal}
-                />
-
-                <div className="modal-content">
-                  <p className="modal-category">
-                    {selectedRecipe.strArea || "World"} •{" "}
-                    {selectedRecipe.strCategory || "Recipe"}
-                  </p>
-
-                  <h2>{selectedRecipe.strMeal}</h2>
-
-                  <section>
-                    <h3>Ingredients</h3>
-
-                    <div className="ingredients-list">
-                      {Array.from({ length: 20 }).map(
-                        (_, index) => {
-                          const ingredient =
-                            selectedRecipe[`strIngredient${index + 1}`];
-
-                          const measure =
-                            selectedRecipe[`strMeasure${index + 1}`];
-
-                          if (!ingredient?.trim()) return null;
-
-                          return (
-                            <div className="ingredient" key={index}>
-                              <span>{ingredient}</span>
-                              <span>{measure || ""}</span>
-                            </div>
-                          );
-                        }
-                      )}
-                    </div>
-                  </section>
-
-                  <section>
-                    <h3>Instructions</h3>
-                    <p className="instructions">
-                      {selectedRecipe.strInstructions}
-                    </p>
-                  </section>
-
-                  {selectedRecipe.strYoutube && (
-                    <a
-                      className="youtube-button"
-                      href={selectedRecipe.strYoutube}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Watch Recipe Video
-                    </a>
-                  )}
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+      <RecipeDetailsModal
+        recipe={selectedRecipe}
+        loading={modalLoading}
+        onClose={closeRecipeModal}
+      />
     </div>
   );
 }
