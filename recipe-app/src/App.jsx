@@ -1,7 +1,7 @@
-
 import { useEffect, useState } from "react";
 import "./App.css";
 import RecipeCard from "./components/RecipeCard";
+import RecipeSkeleton from "./components/RecipeSkeleton";
 
 function App() {
   const [selectedRecipe, setSelectedRecipe] = useState(null);
@@ -32,12 +32,10 @@ function App() {
     "Dessert",
   ];
 
-  // Save favorites in LocalStorage
   useEffect(() => {
     localStorage.setItem("recipeFavorites", JSON.stringify(favorites));
   }, [favorites]);
 
-  // Fetch random recipes
   const fetchRandomRecipes = async () => {
     try {
       setLoading(true);
@@ -65,7 +63,7 @@ function App() {
     }
   };
 
-  // Search recipes
+
   const searchRecipes = async () => {
     if (!search.trim()) {
       setShowFavorites(false);
@@ -92,7 +90,6 @@ function App() {
     }
   };
 
-  // Get recipe details
   const getRecipeDetails = async (id) => {
     try {
       setModalLoading(true);
@@ -112,7 +109,6 @@ function App() {
     }
   };
 
-  // Add or remove favorites
   const toggleFavorite = (recipe) => {
     setFavorites((prev) => {
       const alreadyFavorite = prev.some(
@@ -133,7 +129,6 @@ function App() {
     fetchRandomRecipes();
   }, []);
 
-  // Category filtering
   const filteredRecipes =
     activeCategory === "All"
       ? recipes
@@ -143,7 +138,6 @@ function App() {
             .includes(activeCategory.toLowerCase())
         );
 
-  // Show favorites or all recipes
   const displayedRecipes = showFavorites
     ? favorites
     : filteredRecipes;
