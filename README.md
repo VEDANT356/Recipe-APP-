@@ -185,19 +185,9 @@ Building RecipeBook helped me improve my understanding of:
 
 Computer Science Student | Aspiring Frontend Developer
 
-### Skills
-- HTML5
-- CSS3
-- JavaScript
-- React.js
-- API Integration
-- Responsive Web Design
-- Git & GitHub
-
 ### Connect With Me
 
 - **LinkedIn:** https://www.linkedin.com/in/vedant-kotkar-48976236b/
 - **GitHub:** https://github.com/VEDANT356
 - **Instagram:** https://www.instagram.com/st.v3dant
-
 ---
