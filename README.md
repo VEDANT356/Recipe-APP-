@@ -1,179 +1,203 @@
-# 🍲 Recipe Finder App
+# 🍲 RecipeBook — Discover. Cook. Enjoy.
 
-A modern and responsive Recipe Search Web Application built using **HTML, CSS, and Vanilla JavaScript**.
+A modern, responsive recipe discovery web application built with **React.js and Vite**, powered by the **TheMealDB API**.
 
-This project allows users to search for recipes in real-time using **TheMealDB API**, view detailed cooking instructions, ingredients, and recipe information through an interactive modal interface.
+RecipeBook allows users to explore recipes, search for their favorite dishes, browse by category, save favorites, and view detailed cooking instructions through an interactive interface.
 
----
-
-## 🚀 Live Demo
-
-https://recipe-app-kohl-one.vercel.app/
+🔗 **Live Demo:** https://recipe-app-kohl-one.vercel.app/
 
 ---
 
 ## 📸 Screenshots
 
+### 🏠 Home Page
+<!-- Add your latest homepage screenshot here -->
 
-### Home Page
+### 🍽️ Recipe Details
+<!-- Add your latest recipe details modal screenshot here -->
 
-<img width="1896" height="908" alt="image" src="https://github.com/user-attachments/assets/e17b580e-d1d3-4dbe-917c-28ad563f2580" />
-
-
-### Recipe Details Modal
-
-<img width="1897" height="905" alt="image" src="https://github.com/user-attachments/assets/efd8d5be-51d0-41c6-835d-b0f4bb4c631c" />
-
+### ❤️ Favorites
+<!-- Add your favorites page screenshot here -->
 
 ---
 
 ## ✨ Features
 
-### 🔍 Recipe Search
+### 🔍 Recipe Discovery
+- Search recipes by name.
+- Browse recipes by category.
+- Fetch recipe data dynamically from TheMealDB API.
+- Explore random recipes.
 
-* Search recipes instantly
-* Real-time recipe fetching using API
-* Fast and responsive results
+### 📖 Recipe Details
+- View detailed recipe information.
+- Ingredients and measurements.
+- Step-by-step cooking instructions.
+- Recipe category and cuisine origin.
+- Interactive recipe details modal.
 
-### 📖 Detailed Recipe View
+### ❤️ Favorites System
+- Add and remove recipes from favorites.
+- Save favorites using LocalStorage.
+- Favorites remain available after refreshing the page.
 
-Users can view:
-
-* Recipe Name
-* Ingredients List
-* Cooking Instructions
-* Recipe Category
-* Recipe Origin (Country)
-
-### ⚡ API Integration
-
-* Fetches live data from TheMealDB API
-* Uses Async/Await for asynchronous requests
-* Handles errors gracefully
-
-### 🔄 Dynamic UI Updates
-
-* Recipes update without page reload
-* Dynamic DOM manipulation
-* Interactive user experience
+### ⚡ User Experience
+- Skeleton loading animations.
+- Pagination for recipe browsing.
+- Loading and error handling.
+- Responsive recipe cards.
+- Clean and intuitive navigation.
 
 ### 📱 Responsive Design
-
 Optimized for:
-
-* Mobile Devices
-* Tablets
-* Desktop Screens
-
-### 🎨 Modern Interface
-
-* Recipe cards
-* Modal popup
-* Clean layout
-* User-friendly design
+- Desktop
+- Tablets
+- Mobile devices
 
 ---
 
 ## 🛠️ Tech Stack
 
-### Frontend
-
-* HTML5
-* CSS3
-* JavaScript (ES6+)
-
-### API
-
-* TheMealDB API
-
-### Concepts Used
-
-* Fetch API
-* Async/Await
-* JSON Handling
-* DOM Manipulation
-* Event Listeners
-* Conditional Rendering
-* Responsive Design
+| Technology | Purpose |
+|---|---|
+| React.js | UI development |
+| Vite | Development and build tool |
+| JavaScript (ES6+) | Application logic |
+| CSS3 | Styling and responsive design |
+| TheMealDB API | Recipe data |
+| LocalStorage | Persistent favorites |
+| Git & GitHub | Version control |
 
 ---
 
 ## 📂 Project Structure
 
 ```text
-recipe-finder/
+recipe-app/
+│
+├── public/
+├── src/
+│   ├── components/
+│   │   ├── Navbar/
+│   │   ├── Hero/
+│   │   ├── CategoryFilter/
+│   │   ├── RecipeCard/
+│   │   ├── RecipeList/
+│   │   ├── RecipeSkeleton/
+│   │   ├── RecipeDetailsModal/
+│   │   └── Footer/
+│   │
+│   ├── App.jsx
+│   ├── App.css
+│   └── main.jsx
 │
 ├── index.html
-├── style.css
-├── script.js
-└── assets/
+├── package.json
+└── vite.config.js
 ```
 
 ---
 
-## ⚙️ How It Works
+## 🔌 API Integration
 
-1. User enters a recipe name.
-2. Application sends a request to TheMealDB API.
-3. Matching recipes are fetched.
-4. Recipes are displayed dynamically.
-5. User clicks "Get Recipe".
-6. A modal opens showing ingredients and instructions.
+RecipeBook uses the free **TheMealDB API** to retrieve recipe information.
+
+API Base URL:
+
+```text
+https://www.themealdb.com/api/json/v1/1
+```
+
+API endpoints used:
+
+- `search.php?s=` — Search recipes.
+- `filter.php?c=` — Filter recipes by category.
+- `lookup.php?i=` — Retrieve complete recipe details.
+- `random.php` — Fetch random recipes.
+
+The application uses JavaScript Fetch API and async/await to handle asynchronous requests and dynamically update the interface.
+
+---
+
+## ⚙️ Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/VEDANT356/Recipe-APP-.git
+```
+
+### 2. Navigate to the project folder
+
+```bash
+cd recipe-app
+```
+
+### 3. Install dependencies
+
+```bash
+npm install
+```
+
+### 4. Start the development server
+
+```bash
+npm run dev
+```
+
+Open the local URL displayed in your terminal.
 
 ---
 
 ## 🧠 What I Learned
 
-Through this project, I learned:
+Building RecipeBook helped me improve my understanding of:
 
-* API Integration
-* Async JavaScript
-* Fetch API
-* Dynamic DOM Manipulation
-* Event Handling
-* Responsive UI Development
-* Error Handling
-* Frontend Project Development
-
----
-
-## 🔮 Future Improvements
-
-* 🌙 Dark Mode
-* ⭐ Favorite Recipes
-* 💾 Local Storage Support
-* 🔎 Search Suggestions
-* 🏷️ Category Filters
-* 🎤 Voice Search
-* 📹 Recipe Video Integration
-* React Version of the Application
+- Component-based development with React.
+- React Hooks and state management.
+- API integration using Fetch API.
+- Async/await and error handling.
+- Passing data and functions through props.
+- LocalStorage for persistent data.
+- Conditional rendering.
+- Reusable components.
+- Responsive web design.
+- Organizing a React project into components.
 
 ---
 
-## 👨‍💻 Author
+## 🚀 Future Improvements
 
-### Vedant Kotkar
+- Firebase Authentication (Email/Password and Google Login).
+- Protected Routes.
+- Firebase Firestore integration.
+- Toast Notifications.
+- Recipe Sharing.
+- Recently Viewed Recipes.
+- User Feedback and Rating System.
+- Dark / Light Theme.
 
-Computer Science Student |  Frontend Developer
+---
 
-#### Skills
+## 👨‍💻 About the Developer
 
-* HTML
-* CSS
-* JavaScript
-* React.js
-* API Integration
-* Responsive Web Design
+**Vedant Kotkar**
 
-#### Connect With Me
+Computer Science Student | Aspiring Frontend Developer
 
-LinkedIn:
-https://www.linkedin.com/in/vedant-kotkar-48976236b/
+### Skills
+- HTML5
+- CSS3
+- JavaScript
+- React.js
+- API Integration
+- Responsive Web Design
+- Git & GitHub
 
+### Connect With Me
 
+- **LinkedIn:** https://www.linkedin.com/in/vedant-kotkar-48976236b/
+- **GitHub:** https://github.com/VEDANT356
+- **Instagram:** https://www.instagram.com/st.v3dant
 
-GitHub:
-https://github.com/VEDANT356
-
-Instagram:
-https://www.instagram.com/st.v3dant
+---
