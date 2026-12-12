@@ -12,9 +12,9 @@ function RecipeList({
     favorites,
     onRetry,
     onExplore,
-    onLoadMore,
-    loadMoreLoading,
-    canLoadMore,
+    currentPage,
+    totalPages,
+    onPageChange,
 }) {
     if (loading) {
         return (
@@ -71,14 +71,36 @@ function RecipeList({
                 ))}
             </div>
 
-            {canLoadMore && (
-                <div className="load-more-container">
+            {!showFavorites && totalPages > 1 && (
+                <div className="pagination">
                     <button
-                        className="load-more-button"
-                        onClick={onLoadMore}
-                        disabled={loadMoreLoading}
+                        className="pagination-arrow"
+                        onClick={() => onPageChange(currentPage - 1)}
+                        disabled={currentPage === 1}
                     >
-                        {loadMoreLoading ? "Loading..." : "Load More Recipes"}
+                        ‹ Previous
+                    </button>
+
+                    {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+                        (page) => (
+                            <button
+                                key={page}
+                                className={`pagination-number ${
+                                    currentPage === page ? "active" : ""
+                                }`}
+                                onClick={() => onPageChange(page)}
+                            >
+                                {page}
+                            </button>
+                        )
+                    )}
+
+                    <button
+                        className="pagination-arrow"
+                        onClick={() => onPageChange(currentPage + 1)}
+                        disabled={currentPage === totalPages}
+                    >
+                        Next ›
                     </button>
                 </div>
             )}

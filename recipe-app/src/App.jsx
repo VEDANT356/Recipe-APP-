@@ -6,6 +6,7 @@ import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import CategoryFilter from "./components/CategoryFilter";
 import RecipeList from "./components/RecipeList";
+import Footer from "./components/Footer";
 import RecipeDetailsModal from "./components/RecipeDetailsModal";
 
 const API_URL = "https://www.themealdb.com/api/json/v1/1";
@@ -13,10 +14,12 @@ const API_URL = "https://www.themealdb.com/api/json/v1/1";
 function App() {
   const [recipes, setRecipes] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [currentPage, setCurrentPage] = useState(1);
-  const recipesPerPage = 12; X
+
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const recipesPerPage = 12;
 
   const [favorites, setFavorites] = useState(() => {
     try {
@@ -43,7 +46,7 @@ function App() {
     try {
       setLoading(true);
 
-      const requests = Array.from({ length: 12 }, () =>
+      const requests = Array.from({ length: 60 }, () =>
         fetch(`${API_URL}/random.php`).then((response) => {
           if (!response.ok) {
             throw new Error("Failed to fetch recipes");
@@ -71,43 +74,6 @@ function App() {
       setRecipes([]);
     } finally {
       setLoading(false);
-    }
-  };
-
-  const loadMoreRecipes = async () => {
-    try {
-      setLoadMoreLoading(true);
-
-      const requests = Array.from({ length: 6 }, () =>
-        fetch(`${API_URL}/random.php`).then((response) => {
-          if (!response.ok) {
-            throw new Error("Failed to fetch recipes");
-          }
-          return response.json();
-        })
-      );
-
-      const results = await Promise.all(requests);
-
-      const newRecipes = results
-        .filter((result) => result.meals?.length)
-        .map((result) => result.meals[0]);
-
-      setRecipes((prev) => {
-        const existingIds = new Set(
-          prev.map((recipe) => recipe.idMeal)
-        );
-
-        const uniqueNewRecipes = newRecipes.filter(
-          (recipe) => !existingIds.has(recipe.idMeal)
-        );
-
-        return [...prev, ...uniqueNewRecipes];
-      });
-    } catch (error) {
-      console.error("Error loading more recipes:", error);
-    } finally {
-      setLoadMoreLoading(false);
     }
   };
 
@@ -190,19 +156,29 @@ function App() {
     activeCategory === "All"
       ? recipes
       : recipes.filter(
-        (recipe) =>
-          recipe.strCategory?.toLowerCase() ===
-          activeCategory.toLowerCase()
-      );
+          (recipe) =>
+            recipe.strCategory?.toLowerCase() ===
+            activeCategory.toLowerCase()
+        );
 
   const displayedRecipes = showFavorites
     ? favorites
     : filteredRecipes;
 
-  const canLoadMore =
-    !showFavorites &&
-    !search.trim() &&
-    activeCategory === "All";
+  const totalPages = Math.ceil(
+    displayedRecipes.length / recipesPerPage
+  );
+
+  const startIndex = (currentPage - 1) * recipesPerPage;
+
+  const paginatedRecipes = displayedRecipes.slice(
+    startIndex,
+    startIndex + recipesPerPage
+  );
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, activeCategory, showFavorites]);
 
   return (
     <div className="app">
@@ -226,7 +202,7 @@ function App() {
         )}
 
         <RecipeList
-          recipes={displayedRecipes}
+          recipes={paginatedRecipes}
           loading={loading && !showFavorites}
           showFavorites={showFavorites}
           onToggleFavorite={toggleFavorite}
@@ -234,11 +210,13 @@ function App() {
           favorites={favorites}
           onRetry={fetchRandomRecipes}
           onExplore={() => setShowFavorites(false)}
-          onLoadMore={loadMoreRecipes}
-          loadMoreLoading={loadMoreLoading}
-          canLoadMore={canLoadMore}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
         />
       </main>
+
+      <Footer />
 
       <RecipeDetailsModal
         recipe={selectedRecipe}
