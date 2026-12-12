@@ -12,6 +12,9 @@ function RecipeList({
     favorites,
     onRetry,
     onExplore,
+    onLoadMore,
+    loadMoreLoading,
+    canLoadMore,
 }) {
     if (loading) {
         return (
@@ -67,6 +70,18 @@ function RecipeList({
                     />
                 ))}
             </div>
+
+            {canLoadMore && (
+                <div className="load-more-container">
+                    <button
+                        className="load-more-button"
+                        onClick={onLoadMore}
+                        disabled={loadMoreLoading}
+                    >
+                        {loadMoreLoading ? "Loading..." : "Load More Recipes"}
+                    </button>
+                </div>
+            )}
         </>
     );
 }

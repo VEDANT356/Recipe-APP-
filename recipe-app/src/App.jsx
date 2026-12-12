@@ -13,8 +13,8 @@ const API_URL = "https://www.themealdb.com/api/json/v1/1";
 function App() {
   const [recipes, setRecipes] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [loadMoreLoading, setLoadMoreLoading] = useState(false);
-
+  const [currentPage, setCurrentPage] = useState(1);
+  const recipesPerPage = 12; X
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
 
@@ -190,10 +190,10 @@ function App() {
     activeCategory === "All"
       ? recipes
       : recipes.filter(
-          (recipe) =>
-            recipe.strCategory?.toLowerCase() ===
-            activeCategory.toLowerCase()
-        );
+        (recipe) =>
+          recipe.strCategory?.toLowerCase() ===
+          activeCategory.toLowerCase()
+      );
 
   const displayedRecipes = showFavorites
     ? favorites
