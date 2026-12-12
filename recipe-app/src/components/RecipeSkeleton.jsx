@@ -1,3 +1,6 @@
+
+import "./RecipeSkeleton.css";
+
 function RecipeSkeleton() {
     return (
         <article className="recipe-card skeleton-card">

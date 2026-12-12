@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import "./App.css";
 
@@ -9,19 +10,10 @@ import RecipeDetailsModal from "./components/RecipeDetailsModal";
 
 const API_URL = "https://www.themealdb.com/api/json/v1/1";
 
-const CATEGORIES = [
-  "All",
-  "Chicken",
-  "Beef",
-  "Seafood",
-  "Vegetarian",
-  "Pasta",
-  "Dessert",
-];
-
 function App() {
   const [recipes, setRecipes] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadMoreLoading, setLoadMoreLoading] = useState(false);
 
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
@@ -51,7 +43,7 @@ function App() {
     try {
       setLoading(true);
 
-      const requests = Array.from({ length: 6 }, () =>
+      const requests = Array.from({ length: 12 }, () =>
         fetch(`${API_URL}/random.php`).then((response) => {
           if (!response.ok) {
             throw new Error("Failed to fetch recipes");
@@ -79,6 +71,43 @@ function App() {
       setRecipes([]);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadMoreRecipes = async () => {
+    try {
+      setLoadMoreLoading(true);
+
+      const requests = Array.from({ length: 6 }, () =>
+        fetch(`${API_URL}/random.php`).then((response) => {
+          if (!response.ok) {
+            throw new Error("Failed to fetch recipes");
+          }
+          return response.json();
+        })
+      );
+
+      const results = await Promise.all(requests);
+
+      const newRecipes = results
+        .filter((result) => result.meals?.length)
+        .map((result) => result.meals[0]);
+
+      setRecipes((prev) => {
+        const existingIds = new Set(
+          prev.map((recipe) => recipe.idMeal)
+        );
+
+        const uniqueNewRecipes = newRecipes.filter(
+          (recipe) => !existingIds.has(recipe.idMeal)
+        );
+
+        return [...prev, ...uniqueNewRecipes];
+      });
+    } catch (error) {
+      console.error("Error loading more recipes:", error);
+    } finally {
+      setLoadMoreLoading(false);
     }
   };
 
@@ -170,6 +199,11 @@ function App() {
     ? favorites
     : filteredRecipes;
 
+  const canLoadMore =
+    !showFavorites &&
+    !search.trim() &&
+    activeCategory === "All";
+
   return (
     <div className="app">
       <Navbar
@@ -186,9 +220,8 @@ function App() {
 
         {!showFavorites && (
           <CategoryFilter
-            categories={CATEGORIES}
             activeCategory={activeCategory}
-            setActiveCategory={setActiveCategory}
+            onCategoryChange={setActiveCategory}
           />
         )}
 
@@ -201,6 +234,9 @@ function App() {
           favorites={favorites}
           onRetry={fetchRandomRecipes}
           onExplore={() => setShowFavorites(false)}
+          onLoadMore={loadMoreRecipes}
+          loadMoreLoading={loadMoreLoading}
+          canLoadMore={canLoadMore}
         />
       </main>
 
