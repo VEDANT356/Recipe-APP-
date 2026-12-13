@@ -1,8 +1,13 @@
+import "./RecipeCard.css";
 function RecipeCard({ recipe, isFavorite, onToggleFavorite, onGetRecipe }) {
     return (
         <article className="recipe-card">
             <div className="image-wrapper">
                 <img src={recipe.strMealThumb} alt={recipe.strMeal} />
+
+                <span className="recipe-category">
+                    {recipe.strCategory || "Recipe"}
+                </span>
 
                 <button
                     className={`heart ${isFavorite ? "liked" : ""}`}
@@ -18,14 +23,14 @@ function RecipeCard({ recipe, isFavorite, onToggleFavorite, onGetRecipe }) {
 
                 <div className="meta">
                     <span>◉ {recipe.strArea || "World"}</span>
-                    <span>✦ {recipe.strCategory || "Recipe"}</span>
+                    <span>Fresh Recipe</span>
                 </div>
 
                 <button
                     className="get-recipe"
                     onClick={() => onGetRecipe(recipe.idMeal)}
                 >
-                    Get Recipe →
+                    View Recipe <span>→</span>
                 </button>
             </div>
         </article>

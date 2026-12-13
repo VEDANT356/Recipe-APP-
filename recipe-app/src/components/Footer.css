@@ -5,14 +5,20 @@
     margin-top: 30px;
 }
 
+
 .footer-container {
     width: min(1250px, 90%);
     margin: auto;
     display: grid;
-    grid-template-columns: 2fr 1fr 1.5fr 1fr;
-    gap: 35px;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 25px;
     padding-bottom: 40px;
 }
+
+.footer-container > * {
+    min-width: 0;
+}
+
 
 .footer-brand h2 {
     font-size: 28px;
@@ -103,9 +109,10 @@
     color: #e94727;
 }
 
-@media (max-width: 900px) {
+
+@media (max-width: 1000px) {
     .footer-container {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 35px;
     }
 }

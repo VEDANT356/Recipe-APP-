@@ -33,7 +33,7 @@ function Footer() {
                         📞 +91 9819411512
                     </a>
                     <a href="mailto:vedantkotkar2607@gmail.com">
-                        ✉ vedantkotkar2607@gmail.com
+                        ✉  vedantkotkar2607@gmail.com
                     </a>
                 </div>
 

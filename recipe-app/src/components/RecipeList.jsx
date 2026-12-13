@@ -1,4 +1,3 @@
-
 import "./RecipeList.css";
 import RecipeCard from "./RecipeCard";
 import RecipeSkeleton from "./RecipeSkeleton";
